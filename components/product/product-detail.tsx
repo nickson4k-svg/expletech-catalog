@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Star, StarOff, Package, PackageX } from 'lucide-react';
 import { Product } from '@/lib/types/product';
+import { ThemeToggle } from '@/components/theme-toggle';
 
 interface ProductDetailProps {
   product: Product;
@@ -63,15 +64,19 @@ export function ProductDetail({ product }: ProductDetailProps) {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
-      {/* Back button — preserves filter history via router.back() */}
-      <button
-        type="button"
-        onClick={() => router.back()}
-        className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-zinc-500 transition hover:text-indigo-600 dark:text-zinc-400 dark:hover:text-indigo-400"
-      >
-        <ArrowLeft size={16} aria-hidden="true" />
-        Назад до списку
-      </button>
+      {/* Top Header with Back button and Theme Switcher */}
+      <div className="mb-6 flex items-center justify-between">
+        <button
+          type="button"
+          onClick={() => router.back()}
+          className="inline-flex items-center gap-2 text-sm font-medium text-zinc-500 transition hover:text-indigo-600 dark:text-zinc-400 dark:hover:text-indigo-400"
+        >
+          <ArrowLeft size={16} aria-hidden="true" />
+          Назад до списку
+        </button>
+
+        <ThemeToggle />
+      </div>
 
       <article className="grid grid-cols-1 gap-10 lg:grid-cols-2">
         {/* ─── Image ─── */}

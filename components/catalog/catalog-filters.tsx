@@ -76,11 +76,13 @@ function SearchInput({ initialValue, onDebouncedChange }: SearchInputProps) {
       />
       <input
         id="catalog-search"
-        type="search"
+        type="text"
+        role="searchbox"
+        autoComplete="off"
         value={draft}
         onChange={(e) => handleChange(e.target.value)}
         placeholder="Назва товару..."
-        className="w-full rounded-lg border border-zinc-200 bg-zinc-50 py-2 pl-9 pr-8 text-sm text-zinc-900 placeholder-zinc-400 outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-200 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder-zinc-500 dark:focus:border-indigo-500 dark:focus:ring-indigo-900/50"
+        className="w-full rounded-lg border border-zinc-200 bg-zinc-50 py-2 pl-9 pr-8 text-sm text-zinc-900 placeholder-zinc-400 outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-200 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder-zinc-500 dark:focus:border-indigo-500 dark:focus:ring-indigo-900/50 [&::-webkit-search-cancel-button]:appearance-none"
         aria-label="Пошук товарів"
       />
       {draft && (

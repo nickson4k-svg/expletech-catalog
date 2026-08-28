@@ -2,11 +2,14 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import { Columns2 } from 'lucide-react';
 import { Product } from '@/lib/types/product';
 
 interface ProductCardProps {
   product: Product;
   onQuickView?: (product: Product, trigger: HTMLElement) => void;
+  isCompared?: boolean;
+  onToggleCompare?: (product: Product) => void;
 }
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -23,11 +26,22 @@ const TAG_STYLES: Record<string, string> = {
   restock: 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300',
 };
 
-export function ProductCard({ product, onQuickView }: ProductCardProps) {
+export function ProductCard({
+  product,
+  onQuickView,
+  isCompared = false,
+  onToggleCompare,
+}: ProductCardProps) {
   const categoryLabel = CATEGORY_LABELS[product.category] || product.category;
 
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white transition-all duration-200 hover:-translate-y-1 hover:shadow-lg dark:border-zinc-800 dark:bg-zinc-900 focus-within:ring-2 focus-within:ring-indigo-500">
+    <article
+      className={`group relative flex flex-col overflow-hidden rounded-xl border bg-white transition-all duration-200 hover:-translate-y-1 hover:shadow-lg dark:bg-zinc-900 focus-within:ring-2 focus-within:ring-indigo-500 ${
+        isCompared
+          ? 'border-indigo-500 ring-2 ring-indigo-500/20 dark:border-indigo-500'
+          : 'border-zinc-200 dark:border-zinc-800'
+      }`}
+    >
       {/* Product Image & Badges */}
       <div className="relative aspect-square w-full overflow-hidden bg-zinc-100 dark:bg-zinc-800">
         <Image
@@ -56,6 +70,28 @@ export function ProductCard({ product, onQuickView }: ProductCardProps) {
             </span>
           )}
         </div>
+
+        {/* Compare Toggle Button */}
+        {onToggleCompare && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              onToggleCompare(product);
+            }}
+            className={`absolute top-2.5 right-2.5 z-20 flex h-7 items-center gap-1 rounded-md px-2 text-xs font-medium shadow-xs backdrop-blur-xs transition ${
+              isCompared
+                ? 'bg-indigo-600 text-white'
+                : 'bg-white/90 text-zinc-700 hover:bg-white dark:bg-zinc-900/90 dark:text-zinc-300 dark:hover:bg-zinc-900'
+            }`}
+            title="Додати до порівняння"
+            aria-label={`Порівняти ${product.title}`}
+          >
+            <Columns2 size={13} />
+            <span className="hidden sm:inline">{isCompared ? 'В порівнянні' : 'Порівняти'}</span>
+          </button>
+        )}
 
         {/* Quick View Trigger Button */}
         {onQuickView && (
