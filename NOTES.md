@@ -17,7 +17,7 @@
 
 ## 3. Розбіжності з AI-агентом
 
-1. **`lib/hooks/use-products.ts` (синхронний setState в useEffect):**
+1. **`lib/hooks/use-products.ts`:**
    * *Агент:* Пропонував виставляти `setIsLoading(true)` синхронно на початку ефекту.
    * *Виправлено:* Перенесено зміну стану виключно в `.then()` / `.catch()`, щоб уникнути порушення правила `react-hooks/set-state-in-effect`.
 
