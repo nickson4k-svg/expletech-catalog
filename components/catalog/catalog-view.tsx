@@ -1,6 +1,7 @@
 'use client';
 
-import { Suspense } from 'react';
+import { Suspense, useCallback, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useProducts } from '@/lib/hooks/use-products';
 import { useCatalogUrl } from '@/lib/hooks/use-catalog-url';
 import { ProductCard } from '@/components/product/product-card';
@@ -8,15 +9,25 @@ import { ProductGridSkeleton } from '@/components/product/product-skeleton';
 import { CatalogError } from '@/components/catalog/catalog-error';
 import { CatalogFilters } from '@/components/catalog/catalog-filters';
 import { CatalogPagination } from '@/components/catalog/catalog-pagination';
+import { QuickViewModal } from '@/components/product/quick-view-modal';
 import { Product } from '@/lib/types/product';
 
-/**
- * Inner component needs to be wrapped in <Suspense> because it calls
- * useSearchParams() — which requires a Suspense boundary in Next.js App Router.
- */
 function CatalogViewInner() {
   const { filters, setFilters, setPage, resetFilters } = useCatalogUrl();
   const { data, isLoading, error, retry } = useProducts(filters);
+
+  // Quick View state — lifted here so the modal renders inside the catalog
+  const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
+
+  const handleQuickView = useCallback((product: Product, trigger: HTMLElement) => {
+    triggerRef.current = trigger;
+    setQuickViewProduct(product);
+  }, []);
+
+  const handleCloseQuickView = useCallback(() => {
+    setQuickViewProduct(null);
+  }, []);
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -49,7 +60,11 @@ function CatalogViewInner() {
         <section aria-label="Список товарів">
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {data.items.map((product: Product) => (
-              <ProductCard key={product.id} product={product} />
+              <ProductCard
+                key={product.id}
+                product={product}
+                onQuickView={handleQuickView}
+              />
             ))}
           </div>
         </section>
@@ -80,20 +95,40 @@ function CatalogViewInner() {
           onPageChange={setPage}
         />
       )}
+
+      {/* ─── Quick View Modal ─── */}
+      <QuickViewModal
+        product={quickViewProduct}
+        isOpen={quickViewProduct !== null}
+        onClose={handleCloseQuickView}
+        triggerRef={triggerRef}
+      />
     </main>
   );
 }
 
+// useSearchParams() needs a Suspense boundary in Next.js App Router
+function CatalogFallback() {
+  return (
+    <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <div className="mb-6 h-9 w-48 animate-pulse rounded-lg bg-zinc-200 dark:bg-zinc-800" />
+      <div className="mb-6 h-16 w-full animate-pulse rounded-xl bg-zinc-200 dark:bg-zinc-800" />
+      <ProductGridSkeleton count={12} />
+    </main>
+  );
+}
+
+// Re-export useSearchParams consumer wrapped in Suspense
+function CatalogSearchParamsBridge() {
+  // Forces the Suspense boundary to activate during the searchParams read
+  useSearchParams();
+  return <CatalogViewInner />;
+}
+
 export function CatalogView() {
   return (
-    <Suspense fallback={
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="mb-6 h-9 w-48 animate-pulse rounded-lg bg-zinc-200 dark:bg-zinc-800" />
-        <div className="mb-6 h-16 w-full animate-pulse rounded-xl bg-zinc-200 dark:bg-zinc-800" />
-        <ProductGridSkeleton count={12} />
-      </main>
-    }>
-      <CatalogViewInner />
+    <Suspense fallback={<CatalogFallback />}>
+      <CatalogSearchParamsBridge />
     </Suspense>
   );
 }

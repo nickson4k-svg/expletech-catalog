@@ -6,7 +6,7 @@ import { Product } from '@/lib/types/product';
 
 interface ProductCardProps {
   product: Product;
-  onQuickView?: (product: Product) => void;
+  onQuickView?: (product: Product, trigger: HTMLElement) => void;
 }
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -64,9 +64,9 @@ export function ProductCard({ product, onQuickView }: ProductCardProps) {
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
-              onQuickView(product);
+              onQuickView(product, e.currentTarget);
             }}
-            className="absolute bottom-2.5 right-2.5 z-10 hidden rounded-lg bg-white/90 px-3 py-1.5 text-xs font-semibold text-zinc-900 shadow-md backdrop-blur-xs transition hover:bg-white focus-visible:outline-2 focus-visible:outline-indigo-500 sm:group-hover:block"
+            className="absolute bottom-2.5 right-2.5 z-10 rounded-lg bg-white/90 px-3 py-1.5 text-xs font-semibold text-zinc-900 shadow-md backdrop-blur-xs transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
             aria-label={`Швидкий перегляд товару ${product.title}`}
           >
             Швидкий перегляд
